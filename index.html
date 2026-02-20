@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base64 Tool – Encode & Decode Text and Files Instantly</title>
+  <meta name="description" content="Free online Base64 encoder and decoder. Convert text and files to Base64 or decode Base64 strings instantly in your browser. No data sent to any server." />
+  <link rel="canonical" href="https://base64tool.vercel.app/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Base64 Tool – Encode & Decode Instantly" />
+  <meta property="og:description" content="Encode and decode Base64 text and files directly in your browser. Fast, private, 100% client-side." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://base64tool.vercel.app/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Base64 Tool – Encode & Decode Instantly" />
+  <meta name="twitter:description" content="Encode and decode Base64 text and files directly in your browser. Fast, private, 100% client-side." />
+
+  <!-- Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Base64 Tool",
+    "description": "Free online Base64 encoder and decoder. Convert text and files to Base64 instantly in your browser.",
+    "url": "https://base64tool.vercel.app/",
+    "operatingSystem": "All",
+    "applicationCategory": "DeveloperTool",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">
+        <span class="logo-bracket">[</span>base64<span class="logo-accent">tool</span><span class="logo-bracket">]</span>
+      </div>
+      <div class="header-controls">
+        <!-- Language switcher -->
+        <button class="lang-toggle" id="langToggle" onclick="toggleLang()" title="Switch language / Changer de langue">
+          <span id="langLabel">FR</span>
+        </button>
+        <!-- Theme toggle -->
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+          <span class="theme-icon" id="themeIcon">☀</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="hero">
+        <h1><span data-i18n="hero_title">Encode &amp; Decode</span> <span class="accent">Base64</span></h1>
+        <p class="hero-sub" data-i18n="hero_sub">100% client-side. Your data never leaves your browser.</p>
+      </section>
+
+      <!-- Mode tabs -->
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tab-encode" role="tab" aria-selected="true" aria-controls="panel-encode" onclick="switchMode('encode')" data-i18n="tab_encode">ENCODING</button>
+        <button class="tab" id="tab-decode" role="tab" aria-selected="false" aria-controls="panel-decode" onclick="switchMode('decode')" data-i18n="tab_decode">DECODING</button>
+      </div>
+
+      <!-- ENCODING PANEL -->
+      <div class="panel" id="panel-encode" role="tabpanel" aria-labelledby="tab-encode">
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_input">Input</label>
+          <div class="source-tabs">
+            <button class="source-tab active" id="enc-text-btn" onclick="switchEncSource('text')" data-i18n="src_text">Text</button>
+            <button class="source-tab" id="enc-file-btn" onclick="switchEncSource('file')" data-i18n="src_file">File</button>
+          </div>
+
+          <div id="enc-text-area">
+            <textarea id="encodeInput" class="textarea" data-i18n-ph="enc_placeholder" rows="7" oninput="encodeText()"></textarea>
+          </div>
+
+          <div id="enc-file-area" class="hidden">
+            <label class="file-drop" id="encFileDrop" for="encFileInput">
+              <span class="file-drop-icon">↑</span>
+              <span data-i18n="file_drop">Drop a file or <u>browse</u></span>
+              <span class="file-name" id="encFileName"></span>
+            </label>
+            <input type="file" id="encFileInput" class="visually-hidden" onchange="encodeFile(this)" />
+          </div>
+        </div>
+
+        <div class="output-group">
+          <label class="input-label"><span data-i18n="label_result">Result</span> <span class="badge" id="encLengthBadge"></span></label>
+          <textarea id="encodeOutput" class="textarea output-textarea" readonly data-i18n-ph="enc_result_ph" rows="7"></textarea>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyResult('encodeOutput')" data-i18n="btn_copy">Copy</button>
+            <button class="btn btn-secondary" onclick="downloadTxt('encodeOutput')" data-i18n="btn_dl_txt">Download .txt</button>
+            <button class="btn btn-ghost" onclick="clearAll('encode')" data-i18n="btn_clear">Clear</button>
+          </div>
+          <p class="status-msg" id="encStatus"></p>
+        </div>
+      </div>
+
+      <!-- DECODING PANEL -->
+      <div class="panel hidden" id="panel-decode" role="tabpanel" aria-labelledby="tab-decode">
+        <div class="input-group">
+          <label class="input-label" data-i18n="label_b64_input">Base64 Input</label>
+          <textarea id="decodeInput" class="textarea" data-i18n-ph="dec_placeholder" rows="7" oninput="debouncePreview()"></textarea>
+        </div>
+
+        <div class="output-group">
+          <label class="input-label" data-i18n="label_result">Result</label>
+
+          <div id="decTextResult" class="hidden">
+            <textarea id="decodeOutput" class="textarea output-textarea" readonly rows="7"></textarea>
+          </div>
+
+          <div id="decImageResult" class="hidden">
+            <div class="image-preview-wrap">
+              <img id="decodeImage" src="" alt="Decoded image preview" class="image-preview" />
+            </div>
+          </div>
+
+          <div id="decFileResult" class="hidden">
+            <div class="file-result-box">
+              <span class="file-result-icon">⬇</span>
+              <p id="decFileInfo" data-i18n="file_ready">Binary file ready to download</p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="decCopyBtn" onclick="copyResult('decodeOutput')" style="display:none" data-i18n="btn_copy">Copy</button>
+            <button class="btn btn-secondary" id="decDownloadBtn" onclick="downloadDecoded()" data-i18n="btn_download">Download</button>
+            <button class="btn btn-ghost" onclick="clearAll('decode')" data-i18n="btn_clear">Clear</button>
+          </div>
+          <p class="status-msg error" id="decStatus"></p>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="history-section" id="historySection">
+        <div class="history-header">
+          <h2 class="section-title" data-i18n="history_title">Recent conversions</h2>
+          <button class="btn btn-ghost btn-sm" onclick="clearHistory()" data-i18n="history_clear">Clear history</button>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+      </div>
+
+      <!-- SEO Content -->
+      <section class="info-section">
+        <h2 data-i18n="info_h1">What is Base64?</h2>
+        <p data-i18n="info_p1">Base64 is a binary-to-text encoding scheme that represents binary data using a set of 64 printable ASCII characters. It is widely used to encode binary data — such as images, audio, or documents — when that data needs to be stored and transferred over media that are designed to handle text.</p>
+        <p data-i18n="info_p2">Common use cases include embedding images in HTML or CSS, encoding email attachments via MIME, transmitting data in JSON APIs, and storing binary content in databases or configuration files.</p>
+        <h2 data-i18n="info_h2">How does this tool work?</h2>
+        <p data-i18n="info_p3">All encoding and decoding happens entirely inside your browser using JavaScript's built-in btoa() and atob() functions along with the FileReader API. No data is ever uploaded to a server, ensuring full privacy and enabling the tool to work completely offline.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer">© 2025 Base64 Tool — 100% client-side, open source.</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
